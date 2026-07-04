@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.text-glow {
+  text-shadow: var(--glow-cyan-subtle);
+}
+
+.neon-text {
+  color: var(--color-neon-cyan);
+  text-shadow: var(--glow-cyan-subtle);
+}
+
+.text-dim {
+  color: var(--color-text-dim);
+  font-weight: 400;
+}
