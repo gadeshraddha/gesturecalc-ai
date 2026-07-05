@@ -180,3 +180,15 @@
 .hud-panel {
   border: var(--border-glass);
 }
+
+/* Add this to the bottom of layout.css */
+.app-main-game {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  padding: var(--spacing-lg);
+  position: relative;
+  z-index: 10;
+}

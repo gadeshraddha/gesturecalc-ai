@@ -22,7 +22,6 @@ function calculatorReducer(state, action) {
       if (!state.expression) return state;
       try {
         const res = evaluate(state.expression);
-        // Format result to avoid floating point weirdness (e.g., 0.1 + 0.2)
         const formattedRes = Number.isInteger(res) 
           ? res.toString() 
           : parseFloat(res.toFixed(8)).toString();
@@ -51,13 +50,22 @@ export function CalculatorProvider({ children }) {
   const deleteLast = useCallback(() => dispatch({ type: 'DELETE' }), []);
   const calculate = useCallback(() => dispatch({ type: 'CALCULATE' }), []);
 
+  // New method to handle button presses uniformly
+  const pressButton = useCallback((value) => {
+    if (value === 'C') clear();
+    else if (value === 'DEL') deleteLast();
+    else if (value === '=') calculate();
+    else append(value);
+  }, [clear, deleteLast, calculate, append]);
+
   const value = useMemo(() => ({
     ...state,
     append,
     clear,
     deleteLast,
-    calculate
-  }), [state, append, clear, deleteLast, calculate]);
+    calculate,
+    pressButton
+  }), [state, append, clear, deleteLast, calculate, pressButton]);
 
   return (
     <CalculatorContext.Provider value={value}>

@@ -1,63 +1,52 @@
 import { useEffect, useRef } from 'react';
 import { HandLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
 import { useGesture } from '../context/GestureContext';
+import { analyzeHand } from '../services/gestureEngine';
+import { useGame } from '../context/GameContext';
 
 export function useMediaPipe(videoRef, canvasRef) {
   const { updateGestureData } = useGesture();
+  const { phase, setNumber1, setOperator, setNumber2, resetGame } = useGame();
+  
   const landmarkerRef = useRef(null);
   const rafIdRef = useRef(null);
   const isInitializedRef = useRef(false);
+  const lastActionTimeRef = useRef(0);
+  const COOLDOWN = 1500; // 1.5s cooldown between registering inputs
 
   useEffect(() => {
     let isMounted = true;
 
     async function initializeMediaPipe() {
       if (isInitializedRef.current) return;
-      
       try {
-        console.log("Initializing MediaPipe Hand Landmarker...");
-        
         const filesetResolver = await FilesetResolver.forVisionTasks(
           "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
         );
-        
         const handLandmarker = await HandLandmarker.createFromOptions(filesetResolver, {
           baseOptions: {
             modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
             delegate: "CPU"
           },
           runningMode: "VIDEO",
-          numHands: 1,
+          numHands: 2, // Track both hands
           minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
           minTrackingConfidence: 0.5
         });
-
-        if (!isMounted) {
-          handLandmarker.close();
-          return;
-        }
-        
+        if (!isMounted) { handLandmarker.close(); return; }
         landmarkerRef.current = handLandmarker;
         isInitializedRef.current = true;
-        console.log("✓ MediaPipe initialized successfully!");
         
         const video = videoRef.current;
-        if (video && video.readyState >= 2) {
-          startDetection();
-        } else if (video) {
-          video.addEventListener('canplay', startDetection, { once: true });
-        }
-      } catch (error) {
-        console.error("✗ Failed to initialize MediaPipe:", error);
-      }
+        if (video && video.readyState >= 2) startDetection();
+        else if (video) video.addEventListener('canplay', startDetection, { once: true });
+      } catch (error) { console.error("MediaPipe init failed:", error); }
     }
 
     function startDetection() {
       const video = videoRef.current;
       const canvas = canvasRef.current;
       if (!video || !canvas || !landmarkerRef.current) return;
-
       const ctx = canvas.getContext('2d');
       
       function detect() {
@@ -65,56 +54,67 @@ export function useMediaPipe(videoRef, canvasRef) {
           rafIdRef.current = requestAnimationFrame(detect);
           return;
         }
-        
         try {
           const results = landmarkerRef.current.detectForVideo(video, performance.now());
-          
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           canvas.width = video.videoWidth;
           canvas.height = video.videoHeight;
           
-          if (results.landmarks && results.landmarks.length > 0) {
-            const detectedLandmarks = results.landmarks[0];
-            
-            // FIX: Extract confidence correctly from MediaPipe API
-            let confidence = 0;
-            if (results.handednesses && results.handednesses[0] && results.handednesses[0][0]) {
-              confidence = results.handednesses[0][0].score || 0;
-            }
-            
-            console.log(`Hand detected - Confidence: ${(confidence * 100).toFixed(1)}%`);
-            
-            drawHand(ctx, detectedLandmarks, video.videoWidth, video.videoHeight);
-            
-            // Pass landmarks to gesture recognition system
-            updateGestureData({ 
-              landmarks: detectedLandmarks,
-              confidence: confidence
-            });
-          } else {
-            // No hand detected
-            updateGestureData({ 
-              landmarks: null,
-              confidence: 0
+          let leftHandData = null;
+          let rightHandData = null;
+
+          if (results.landmarks) {
+            results.landmarks.forEach((landmarks, index) => {
+              const handedness = results.handednesses[index][0].categoryName; // 'Left' or 'Right'
+              const data = analyzeHand(landmarks, handedness);
+              
+              // Draw the hand (Larger dots for visibility)
+              drawHand(ctx, landmarks, video.videoWidth, video.videoHeight, data.displayHand);
+
+              if (data.displayHand === 'Left') leftHandData = data;
+              else rightHandData = data;
             });
           }
-          
-        } catch (err) {
-          console.error("Detection error:", err);
-        }
-        
+
+          // Process Game Logic
+          const now = Date.now();
+          if (now - lastActionTimeRef.current > COOLDOWN) {
+            if (phase === 'AWAITING_NUM1' && leftHandData) {
+              setNumber1(leftHandData.fingerCount);
+              lastActionTimeRef.current = now;
+            } else if (phase === 'AWAITING_OP' && rightHandData?.operator) {
+              setOperator(rightHandData.operator);
+              lastActionTimeRef.current = now;
+            } else if (phase === 'AWAITING_NUM2' && leftHandData) {
+              setNumber2(leftHandData.fingerCount);
+              lastActionTimeRef.current = now;
+            } else if (phase === 'SHOWING_RESULT') {
+              // Reset if both hands are open palms (5 fingers each)
+              if (leftHandData?.fingerCount === 5 && rightHandData?.fingerCount === 5) {
+                resetGame();
+                lastActionTimeRef.current = now;
+              }
+            }
+          }
+
+          updateGestureData({ 
+            handDetected: !!(leftHandData || rightHandData),
+            gesture: leftHandData ? `L:${leftHandData.fingerCount}` : '',
+            confidence: 1
+          });
+        } catch (err) { console.error("Detection error:", err); }
         rafIdRef.current = requestAnimationFrame(detect);
       }
-      
       detect();
     }
 
-    function drawHand(ctx, landmarks, width, height) {
-      ctx.fillStyle = '#00f3ff';
-      ctx.strokeStyle = '#00f3ff';
-      ctx.lineWidth = 2;
-      ctx.shadowColor = '#00f3ff';
-      ctx.shadowBlur = 8;
+    function drawHand(ctx, landmarks, width, height, handName) {
+      const color = handName === 'Left' ? '#00f3ff' : '#ff00aa'; // Cyan for Left, Pink for Right
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
       
       const connections = [
         [0,1],[1,2],[2,3],[3,4], [0,5],[5,6],[6,7],[7,8],
@@ -124,31 +124,25 @@ export function useMediaPipe(videoRef, canvasRef) {
 
       ctx.beginPath();
       connections.forEach(([i, j]) => {
-        const p1 = landmarks[i];
-        const p2 = landmarks[j];
-        ctx.moveTo(p1.x * width, p1.y * height);
-        ctx.lineTo(p2.x * width, p2.y * height);
+        ctx.moveTo(landmarks[i].x * width, landmarks[i].y * height);
+        ctx.lineTo(landmarks[j].x * width, landmarks[j].y * height);
       });
       ctx.stroke();
 
-      landmarks.forEach((point, index) => {
+      // Draw larger dots
+      landmarks.forEach((point) => {
         ctx.beginPath();
-        ctx.arc(point.x * width, point.y * height, 4, 0, 2 * Math.PI);
+        ctx.arc(point.x * width, point.y * height, 6, 0, 2 * Math.PI);
         ctx.fill();
       });
-      
       ctx.shadowBlur = 0;
     }
 
     initializeMediaPipe();
-
     return () => {
       isMounted = false;
       if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
-      if (landmarkerRef.current) {
-        landmarkerRef.current.close();
-        isInitializedRef.current = false;
-      }
+      if (landmarkerRef.current) { landmarkerRef.current.close(); isInitializedRef.current = false; }
     };
-  }, [videoRef, canvasRef, updateGestureData]);
+  }, [videoRef, canvasRef, updateGestureData, phase, setNumber1, setOperator, setNumber2, resetGame]);
 }

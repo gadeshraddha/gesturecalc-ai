@@ -3,8 +3,8 @@
 @import './styles/base/typography.css';
 @import './styles/base/layout.css';
 @import './styles/components/vision.css';
+@import './styles/components/game.css';
 
-/* Global body overrides */
 body {
   background-color: var(--color-bg-deep);
   color: var(--color-text-primary);

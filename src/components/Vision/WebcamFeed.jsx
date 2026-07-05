@@ -1,7 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import { useWebcam } from '../../hooks/useWebcam';
 import { useMediaPipe } from '../../hooks/useMediaPipe';
-import { useGestureRecognition } from '../../hooks/useGestureRecognition';
 import HandOverlay from './HandOverlay';
 
 /**
@@ -13,11 +12,8 @@ export default function WebcamFeed() {
   const [videoError, setVideoError] = useState(null);
   const [videoVisible, setVideoVisible] = useState(false);
   
-  // Initialize MediaPipe for hand detection
+  // Initialize the MediaPipe processing loop
   useMediaPipe(videoRef, canvasRef);
-  
-  // Initialize gesture recognition (processes landmarks from MediaPipe)
-  useGestureRecognition();
 
   // Handle video play errors and visibility
   useEffect(() => {
