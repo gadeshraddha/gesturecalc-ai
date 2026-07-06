@@ -12,7 +12,9 @@ export function useMediaPipe(videoRef, canvasRef) {
   const rafIdRef = useRef(null);
   const isInitializedRef = useRef(false);
   const lastActionTimeRef = useRef(0);
-  const COOLDOWN = 1500; // 1.5s cooldown between registering inputs
+  const CONFIRMATION_DELAY = 2000; // 2 seconds cooldown
+  const gestureHoldTimeRef = useRef(0);
+  const currentGestureRef = useRef(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -29,7 +31,7 @@ export function useMediaPipe(videoRef, canvasRef) {
             delegate: "CPU"
           },
           runningMode: "VIDEO",
-          numHands: 2, // Track both hands
+          numHands: 2,
           minHandDetectionConfidence: 0.5,
           minTrackingConfidence: 0.5
         });
@@ -65,10 +67,9 @@ export function useMediaPipe(videoRef, canvasRef) {
 
           if (results.landmarks) {
             results.landmarks.forEach((landmarks, index) => {
-              const handedness = results.handednesses[index][0].categoryName; // 'Left' or 'Right'
+              const handedness = results.handednesses[index][0].categoryName;
               const data = analyzeHand(landmarks, handedness);
               
-              // Draw the hand (Larger dots for visibility)
               drawHand(ctx, landmarks, video.videoWidth, video.videoHeight, data.displayHand);
 
               if (data.displayHand === 'Left') leftHandData = data;
@@ -76,21 +77,50 @@ export function useMediaPipe(videoRef, canvasRef) {
             });
           }
 
-          // Process Game Logic
+          // Process Game Logic with confirmation delay
           const now = Date.now();
-          if (now - lastActionTimeRef.current > COOLDOWN) {
-            if (phase === 'AWAITING_NUM1' && leftHandData) {
-              setNumber1(leftHandData.fingerCount);
-              lastActionTimeRef.current = now;
-            } else if (phase === 'AWAITING_OP' && rightHandData?.operator) {
-              setOperator(rightHandData.operator);
-              lastActionTimeRef.current = now;
-            } else if (phase === 'AWAITING_NUM2' && leftHandData) {
-              setNumber2(leftHandData.fingerCount);
-              lastActionTimeRef.current = now;
-            } else if (phase === 'SHOWING_RESULT') {
-              // Reset if both hands are open palms (5 fingers each)
-              if (leftHandData?.fingerCount === 5 && rightHandData?.fingerCount === 5) {
+          
+          if (phase === 'AWAITING_NUM1' && leftHandData) {
+            const gestureKey = `num1-${leftHandData.fingerCount}`;
+            if (currentGestureRef.current === gestureKey) {
+              // Holding same gesture
+              if (now - gestureHoldTimeRef.current > CONFIRMATION_DELAY) {
+                setNumber1(leftHandData.fingerCount);
+                currentGestureRef.current = null;
+              }
+            } else {
+              // New gesture
+              currentGestureRef.current = gestureKey;
+              gestureHoldTimeRef.current = now;
+            }
+          } 
+          else if (phase === 'AWAITING_OP' && rightHandData?.operator) {
+            const gestureKey = `op-${rightHandData.operator}`;
+            if (currentGestureRef.current === gestureKey) {
+              if (now - gestureHoldTimeRef.current > CONFIRMATION_DELAY) {
+                setOperator(rightHandData.operator);
+                currentGestureRef.current = null;
+              }
+            } else {
+              currentGestureRef.current = gestureKey;
+              gestureHoldTimeRef.current = now;
+            }
+          } 
+          else if (phase === 'AWAITING_NUM2' && leftHandData) {
+            const gestureKey = `num2-${leftHandData.fingerCount}`;
+            if (currentGestureRef.current === gestureKey) {
+              if (now - gestureHoldTimeRef.current > CONFIRMATION_DELAY) {
+                setNumber2(leftHandData.fingerCount);
+                currentGestureRef.current = null;
+              }
+            } else {
+              currentGestureRef.current = gestureKey;
+              gestureHoldTimeRef.current = now;
+            }
+          } 
+          else if (phase === 'SHOWING_RESULT') {
+            if (leftHandData?.fingerCount === 5 && rightHandData?.fingerCount === 5) {
+              if (now - lastActionTimeRef.current > CONFIRMATION_DELAY) {
                 resetGame();
                 lastActionTimeRef.current = now;
               }
@@ -109,7 +139,7 @@ export function useMediaPipe(videoRef, canvasRef) {
     }
 
     function drawHand(ctx, landmarks, width, height, handName) {
-      const color = handName === 'Left' ? '#00f3ff' : '#ff00aa'; // Cyan for Left, Pink for Right
+      const color = handName === 'Left' ? '#00f3ff' : '#ff00aa';
       ctx.fillStyle = color;
       ctx.strokeStyle = color;
       ctx.lineWidth = 3;
@@ -129,10 +159,9 @@ export function useMediaPipe(videoRef, canvasRef) {
       });
       ctx.stroke();
 
-      // Draw larger dots
       landmarks.forEach((point) => {
         ctx.beginPath();
-        ctx.arc(point.x * width, point.y * height, 6, 0, 2 * Math.PI);
+        ctx.arc(point.x * width, point.y * height, 8, 0, 2 * Math.PI); // Larger dots
         ctx.fill();
       });
       ctx.shadowBlur = 0;

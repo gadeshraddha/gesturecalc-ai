@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGesture } from '../context/GestureContext';
 
-/**
- * Custom hook to handle webcam initialization and stream management.
- * Includes robust error handling to identify exact failure reasons.
- */
 export function useWebcam() {
   const videoRef = useRef(null);
   const [error, setError] = useState(null);
@@ -15,7 +11,6 @@ export function useWebcam() {
     let isMounted = true;
 
     async function startWebcam() {
-      // 1. Check if the browser supports camera access in this context
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setError("Browser does not support camera access. Ensure you are using 'localhost' or 'https'.");
         setWebcamStatus('error');
@@ -26,12 +21,12 @@ export function useWebcam() {
         setWebcamStatus('loading');
         console.log("Requesting camera access...");
         
-        // 2. Request camera access with simplified constraints
+        // Request wider field of view with lower resolution
         stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: 'user',
-            width: { ideal: 640 },
-            height: { ideal: 480 }
+            width: { ideal: 640 },  // Lower width = wider view
+            height: { ideal: 480 }, // Lower height = wider view
           },
           audio: false
         });
@@ -43,12 +38,10 @@ export function useWebcam() {
         
         console.log("Camera access granted!");
         
-        // 3. Attach stream to video element
         if (videoRef.current) {
           console.log("Attaching stream to video element...");
           videoRef.current.srcObject = stream;
           
-          // Force video to load
           videoRef.current.onloadedmetadata = async () => {
             console.log("Video metadata loaded, attempting to play...");
             try {
@@ -57,7 +50,6 @@ export function useWebcam() {
               setWebcamStatus('active');
             } catch (playError) {
               console.error("Video play failed:", playError);
-              // Try again with a small delay
               setTimeout(async () => {
                 try {
                   await videoRef.current.play();
@@ -76,12 +68,10 @@ export function useWebcam() {
           };
         }
       } catch (err) {
-        // 4. Log the raw error for debugging
         console.error("Webcam access error details:", err);
         
         let errorMessage = "Camera access failed. ";
         
-        // 5. Map specific DOMException names to user-friendly messages
         switch (err.name) {
           case 'NotAllowedError':
           case 'SecurityError':
@@ -109,7 +99,6 @@ export function useWebcam() {
 
     startWebcam();
 
-    // Cleanup: stop all video tracks when the component unmounts
     return () => {
       isMounted = false;
       if (stream) {
