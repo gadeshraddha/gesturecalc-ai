@@ -1,7 +1,7 @@
 import { useGame } from '../../context/GameContext';
 
 export default function InstructionPanel() {
-  const { message, phase } = useGame();
+  const { message } = useGame();
 
   return (
     <div className="instruction-panel">
@@ -15,32 +15,37 @@ export default function InstructionPanel() {
       </div>
 
       <div className="gesture-legend">
-        <h3 className="legend-title mono">NUMBER GESTURES (Left Hand)</h3>
+        <h3 className="legend-title mono">LEFT HAND (Builder)</h3>
         <div className="legend-text">
-          <p>Show 0-5 fingers to input numbers</p>
+          <p>Show 0-5 fingers to build digits.</p>
         </div>
         
-        <h3 className="legend-title mono">OPERATOR GESTURES (Right Hand)</h3>
+        <h3 className="legend-title mono">RIGHT HAND (Boss)</h3>
         <div className="legend-grid">
+          <div className="legend-item">
+            <span className="legend-icon">👍</span> 
+            <span>OK</span>
+            <span className="legend-desc">Confirm Digit</span>
+          </div>
           <div className="legend-item">
             <span className="legend-icon">✊</span> 
             <span>+</span>
-            <span className="legend-desc">Fist</span>
+            <span className="legend-desc">Addition</span>
           </div>
           <div className="legend-item">
             <span className="legend-icon">☝️</span> 
             <span>-</span>
-            <span className="legend-desc">One Finger</span>
+            <span className="legend-desc">Subtract</span>
           </div>
           <div className="legend-item">
             <span className="legend-icon">🤞</span> 
             <span>×</span>
-            <span className="legend-desc">Crossed</span>
+            <span className="legend-desc">Multiply</span>
           </div>
           <div className="legend-item">
             <span className="legend-icon">✋</span> 
             <span>÷</span>
-            <span className="legend-desc">Open Palm</span>
+            <span className="legend-desc">Divide</span>
           </div>
         </div>
       </div>

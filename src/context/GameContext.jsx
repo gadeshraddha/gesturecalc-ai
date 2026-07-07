@@ -1,64 +1,76 @@
-import { createContext, useContext, useReducer, useCallback, useMemo } from 'react';
+import { createContext, useContext, useReducer, useCallback, useMemo, useEffect, useRef } from 'react';
 import { evaluate } from '../services/mathEngine';
 
 const GameContext = createContext(null);
 
 const PHASES = {
-  AWAITING_NUM1: 'AWAITING_NUM1',
-  AWAITING_OP: 'AWAITING_OP',
-  AWAITING_NUM2: 'AWAITING_NUM2',
+  BUILDING_NUM1: 'BUILDING_NUM1',
+  SET_OPERATOR: 'SET_OPERATOR',
+  BUILDING_NUM2: 'BUILDING_NUM2',
+  CALCULATING: 'CALCULATING',
   SHOWING_RESULT: 'SHOWING_RESULT',
 };
 
 const initialState = {
-  phase: PHASES.AWAITING_NUM1,
-  num1: null,
+  phase: PHASES.BUILDING_NUM1,
+  num1Str: '',
+  num2Str: '',
   operator: null,
-  num2: null,
   result: null,
-  message: "Show a number (0-5) with your LEFT hand!",
+  message: "Show a digit (0-5) with LEFT hand. Use RIGHT hand  to confirm.",
   lastGesture: null,
 };
 
 function gameReducer(state, action) {
   switch (action.type) {
-    case 'SET_NUMBER_1':
+    case 'APPEND_DIGIT_1':
+      if (state.num1Str.length >= 3) return state; // Max 3 digits
       return {
         ...state,
-        num1: action.payload,
-        phase: PHASES.AWAITING_OP,
-        message: "Great! Now show an operator (+, -, *, /) with your RIGHT hand.",
-        lastGesture: `Left Hand: ${action.payload}`
+        num1Str: state.num1Str + action.payload,
+        message: `Added ${action.payload}. Show next digit (LEFT) or 👍 to confirm, or an operator (RIGHT) to finish.`,
+        lastGesture: `Num1: ${state.num1Str + action.payload}`
       };
     case 'SET_OPERATOR':
+      // If there's a pending digit from left hand that wasn't confirmed, we auto-confirm it
       return {
         ...state,
         operator: action.payload,
-        phase: PHASES.AWAITING_NUM2,
-        message: `Operator ${action.payload} locked! Show the next number (0-5) with your LEFT hand.`,
-        lastGesture: `${state.lastGesture} -> Right Hand: ${action.payload}`
+        phase: PHASES.BUILDING_NUM2,
+        num2Str: '',
+        message: `Operator ${action.payload} locked! Now build the second number with LEFT hand.`,
+        lastGesture: `${state.lastGesture} -> Op: ${action.payload}`
       };
-    case 'SET_NUMBER_2':
+    case 'APPEND_DIGIT_2':
+      if (state.num2Str.length >= 3) return state;
+      return {
+        ...state,
+        num2Str: state.num2Str + action.payload,
+        message: `Added ${action.payload}. Show next digit (LEFT) or 👍 to confirm.`,
+        lastGesture: `Num2: ${state.num2Str + action.payload}`
+      };
+    case 'START_CALCULATION':
+      return { ...state, phase: PHASES.CALCULATING, message: "Calculating..." };
+    case 'SHOW_RESULT': {
       try {
-        const expression = `${state.num1} ${state.operator} ${action.payload}`;
+        const n1 = parseInt(state.num1Str, 10);
+        const n2 = parseInt(state.num2Str, 10);
+        const expression = `${n1} ${state.operator} ${n2}`;
         const res = evaluate(expression);
         const formattedRes = Number.isInteger(res) ? res.toString() : parseFloat(res.toFixed(4)).toString();
-        
         return {
           ...state,
-          num2: action.payload,
-          result: formattedRes,
           phase: PHASES.SHOWING_RESULT,
-          message: `Correct! ${expression} = ${formattedRes}. Open both hands to reset.`,
-          lastGesture: `${state.lastGesture} -> Left Hand: ${action.payload}`
+          result: formattedRes,
+          message: `${expression} = ${formattedRes}. Show  with BOTH hands to reset.`,
+          lastGesture: `Result: ${formattedRes}`
         };
       } catch (e) {
-        return { ...state, message: "Calculation error. Try again.", phase: PHASES.AWAITING_NUM1 };
+        return { ...state, phase: PHASES.BUILDING_NUM1, num1Str: '', num2Str: '', operator: null, message: "Math error! Let's try again." };
       }
+    }
     case 'RESET':
-      return { ...initialState, message: "Show a number (0-5) with your LEFT hand!" };
-    case 'UPDATE_LAST_GESTURE':
-      return { ...state, lastGesture: action.payload };
+      return { ...initialState };
     default:
       return state;
   }
@@ -66,21 +78,32 @@ function gameReducer(state, action) {
 
 export function GameProvider({ children }) {
   const [state, dispatch] = useReducer(gameReducer, initialState);
+  const calcTimerRef = useRef(null);
 
-  const setNumber1 = useCallback((n) => dispatch({ type: 'SET_NUMBER_1', payload: n }), []);
+  // Auto-calculate when in CALCULATING phase
+  useEffect(() => {
+    if (state.phase === PHASES.CALCULATING) {
+      calcTimerRef.current = setTimeout(() => {
+        dispatch({ type: 'SHOW_RESULT' });
+      }, 1500); // 1.5 second dramatic pause
+    }
+    return () => clearTimeout(calcTimerRef.current);
+  }, [state.phase]);
+
+  const appendDigit1 = useCallback((d) => dispatch({ type: 'APPEND_DIGIT_1', payload: d }), []);
+  const appendDigit2 = useCallback((d) => dispatch({ type: 'APPEND_DIGIT_2', payload: d }), []);
   const setOperator = useCallback((op) => dispatch({ type: 'SET_OPERATOR', payload: op }), []);
-  const setNumber2 = useCallback((n) => dispatch({ type: 'SET_NUMBER_2', payload: n }), []);
+  const startCalculation = useCallback(() => dispatch({ type: 'START_CALCULATION' }), []);
   const resetGame = useCallback(() => dispatch({ type: 'RESET' }), []);
-  const updateLastGesture = useCallback((g) => dispatch({ type: 'UPDATE_LAST_GESTURE', payload: g }), []);
 
   const value = useMemo(() => ({
     ...state,
-    setNumber1,
+    appendDigit1,
+    appendDigit2,
     setOperator,
-    setNumber2,
-    resetGame,
-    updateLastGesture
-  }), [state, setNumber1, setOperator, setNumber2, resetGame, updateLastGesture]);
+    startCalculation,
+    resetGame
+  }), [state, appendDigit1, appendDigit2, setOperator, startCalculation, resetGame]);
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
