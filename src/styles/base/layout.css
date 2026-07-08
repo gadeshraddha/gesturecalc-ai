@@ -181,14 +181,16 @@
   border: var(--border-glass);
 }
 
-/* Add this to the bottom of layout.css */
+
 .app-main-game {
   flex: 1;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start; 
+  padding-top: 15vh; /* Pushes everything down below face */
   gap: 40px;
-  padding: var(--spacing-lg);
+  padding-left: var(--spacing-lg);
+  padding-right: var(--spacing-lg);
   position: relative;
   z-index: 10;
 }
