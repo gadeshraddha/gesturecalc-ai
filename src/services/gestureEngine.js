@@ -29,25 +29,35 @@ export function countFingers(landmarks, isRightHand) {
 
 /**
  * Detects a Thumbs Up gesture.
- * Thumb is extended, but Index, Middle, Ring, and Pinky are curled.
+ * More lenient detection for better UX.
  */
 export function isThumbsUp(landmarks, isRightHand) {
   const thumbTip = landmarks[4];
+  const thumbIP = landmarks[3];
   const thumbMCP = landmarks[2];
   const wrist = landmarks[0];
   
-  // Thumb must be extended upwards (tip higher than MCP) and away from wrist
-  const thumbExtendedUp = thumbTip.y < thumbMCP.y;
-  const thumbExtendedOut = calculateDistance(wrist, thumbTip) > calculateDistance(wrist, thumbMCP) * 1.2;
-
-  // Other 4 fingers must be curled (tips below their MCPs)
-  const fingersCurled = 
-    landmarks[8].y > landmarks[5].y &&   // Index
-    landmarks[12].y > landmarks[9].y &&  // Middle
-    landmarks[16].y > landmarks[13].y && // Ring
-    landmarks[20].y > landmarks[17].y;   // Pinky
-
-  return thumbExtendedUp && thumbExtendedOut && fingersCurled;
+  const indexTip = landmarks[8];
+  const indexPIP = landmarks[6];
+  const indexMCP = landmarks[5];
+  
+  // Thumb must be pointing UP (tip higher than IP joint)
+  const thumbPointingUp = thumbTip.y < thumbIP.y;
+  
+  // Thumb must be extended away from palm
+  const thumbExtended = calculateDistance(wrist, thumbTip) > calculateDistance(wrist, thumbMCP) * 1.1;
+  
+  // Index finger must be curled down (tip below PIP)
+  const indexCurled = indexTip.y > indexPIP.y;
+  
+  // Other fingers (middle, ring, pinky) should also be curled
+  const middleCurled = landmarks[12].y > landmarks[10].y;
+  const ringCurled = landmarks[16].y > landmarks[14].y;
+  const pinkyCurled = landmarks[20].y > landmarks[18].y;
+  
+  const otherFingersCurled = indexCurled && middleCurled && ringCurled && pinkyCurled;
+  
+  return thumbPointingUp && thumbExtended && otherFingersCurled;
 }
 
 export function recognizeOperator(landmarks, isRightHand) {

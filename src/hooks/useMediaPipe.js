@@ -12,9 +12,8 @@ export function useMediaPipe(videoRef, canvasRef) {
   const rafIdRef = useRef(null);
   const isInitializedRef = useRef(false);
   
-  // Track state to prevent spamming
   const lastActionTimeRef = useRef(0);
-  const CONFIRMATION_DELAY = 1200; // Hold gesture for 1.2s to trigger
+  const CONFIRMATION_DELAY = 1000; // 1 second hold
   const gestureHoldTimeRef = useRef(0);
   const currentGestureRef = useRef(null);
   const pendingLeftDigitRef = useRef(null);
@@ -50,72 +49,82 @@ export function useMediaPipe(videoRef, canvasRef) {
 
     function processGameLogic(leftData, rightData) {
       const now = Date.now();
+      
+      // Cooldown check
       if (now - lastActionTimeRef.current < CONFIRMATION_DELAY) return;
 
       let actionTriggered = false;
       let gestureKey = '';
 
       if (phase === 'BUILDING_NUM1' || phase === 'BUILDING_NUM2') {
-        const isNum1 = phase === 'BUILDING_NUM1';
-        const appendFn = isNum1 ? appendDigit1 : appendDigit2;
+        const appendFn = phase === 'BUILDING_NUM1' ? appendDigit1 : appendDigit2;
 
-        // 1. Left Hand: Track pending digit
+        // Update pending digit from left hand
         if (leftData) {
           pendingLeftDigitRef.current = leftData.fingerCount;
-        } else {
-          pendingLeftDigitRef.current = null;
         }
 
-        // 2. Right Hand: Thumbs Up (Confirm digit)
+        // Check for Thumbs Up confirmation
         if (rightData?.thumbsUp && pendingLeftDigitRef.current !== null) {
-          gestureKey = 'thumbs-up';
+          gestureKey = `confirm-${pendingLeftDigitRef.current}`;
+          
           if (currentGestureRef.current === gestureKey) {
+            // Holding the same confirmation gesture
             if (now - gestureHoldTimeRef.current > CONFIRMATION_DELAY) {
+              console.log(`✅ CONFIRMED: Digit ${pendingLeftDigitRef.current}`);
               appendFn(pendingLeftDigitRef.current);
-              pendingLeftDigitRef.current = null; // Clear pending
+              pendingLeftDigitRef.current = null;
               actionTriggered = true;
             }
           } else {
+            // New gesture, start timer
             currentGestureRef.current = gestureKey;
             gestureHoldTimeRef.current = now;
+            console.log(`⏳ HOLDING: Digit ${pendingLeftDigitRef.current} - Keep thumbs up!`);
           }
         } 
-        // 3. Right Hand: Operator (Finish number, set operator)
+        // Check for Operator gesture
         else if (rightData?.operator) {
           gestureKey = `op-${rightData.operator}`;
+          
           if (currentGestureRef.current === gestureKey) {
             if (now - gestureHoldTimeRef.current > CONFIRMATION_DELAY) {
-              // If there's a pending digit, append it first
+              // Auto-append any pending digit first
               if (pendingLeftDigitRef.current !== null) {
+                console.log(`✅ AUTO-APPEND: Digit ${pendingLeftDigitRef.current}`);
                 appendFn(pendingLeftDigitRef.current);
                 pendingLeftDigitRef.current = null;
               }
+              console.log(`✅ OPERATOR: ${rightData.operator}`);
               setOperator(rightData.operator);
               actionTriggered = true;
             }
           } else {
             currentGestureRef.current = gestureKey;
             gestureHoldTimeRef.current = now;
+            console.log(`⏳ HOLDING: Operator ${rightData.operator} - Keep gesture!`);
           }
         }
-        // 4. Right Hand: Auto-calculate trigger (if in BUILDING_NUM2 and user gives a thumbs up after number is built)
-        else if (phase === 'BUILDING_NUM2' && rightData?.thumbsUp && pendingLeftDigitRef.current === null && (isNum1 ? false : true)) {
-           // If we are building num 2, and they do a thumbs up with no pending digit, calculate!
-           gestureKey = 'calc-trigger';
-           if (currentGestureRef.current === gestureKey) {
-             if (now - gestureHoldTimeRef.current > CONFIRMATION_DELAY) {
-               startCalculation();
-               actionTriggered = true;
-             }
-           } else {
-             currentGestureRef.current = gestureKey;
-             gestureHoldTimeRef.current = now;
-           }
+        // Auto-calculate trigger (thumbs up with no pending digit in BUILDING_NUM2)
+        else if (phase === 'BUILDING_NUM2' && rightData?.thumbsUp && pendingLeftDigitRef.current === null) {
+          gestureKey = 'calculate';
+          
+          if (currentGestureRef.current === gestureKey) {
+            if (now - gestureHoldTimeRef.current > CONFIRMATION_DELAY) {
+              console.log('✅ CALCULATE TRIGGERED');
+              startCalculation();
+              actionTriggered = true;
+            }
+          } else {
+            currentGestureRef.current = gestureKey;
+            gestureHoldTimeRef.current = now;
+          }
         }
       } 
       else if (phase === 'SHOWING_RESULT') {
         if (leftData?.fingerCount === 5 && rightData?.fingerCount === 5) {
           if (now - lastActionTimeRef.current > CONFIRMATION_DELAY) {
+            console.log('✅ RESET');
             resetGame();
             lastActionTimeRef.current = now;
           }
