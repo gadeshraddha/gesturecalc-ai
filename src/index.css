@@ -4,6 +4,7 @@
 @import './styles/base/layout.css';
 @import './styles/components/vision.css';
 @import './styles/components/game.css';
+@import './styles/components/screens.css';
 
 body {
   background-color: var(--color-bg-deep);

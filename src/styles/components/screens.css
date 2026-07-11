@@ -1,0 +1,203 @@
+/* Screen Container Base */
+.screen-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  padding: var(--spacing-lg);
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Landing Screen */
+.landing-screen {
+  justify-content: space-between;
+  padding-bottom: 40px;
+}
+
+.landing-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+}
+
+.landing-title {
+  font-size: 4rem;
+  text-align: center;
+  letter-spacing: 0.1em;
+  text-shadow: var(--glow-cyan);
+}
+
+/* Futuristic Button */
+.futuristic-btn {
+  position: relative;
+  padding: 15px 60px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--color-neon-cyan);
+  background: rgba(0, 243, 255, 0.05);
+  border: 2px solid var(--color-neon-cyan);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  overflow: hidden;
+  transition: all var(--transition-smooth);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.futuristic-btn:hover {
+  background: rgba(0, 243, 255, 0.2);
+  box-shadow: 0 0 30px rgba(0, 243, 255, 0.4), inset 0 0 20px rgba(0, 243, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.futuristic-btn:active {
+  transform: scale(0.95);
+}
+
+/* Landing Footer / Math Fact */
+.landing-footer {
+  width: 100%;
+  max-width: 800px;
+}
+
+.fact-container {
+  background: rgba(0, 10, 20, 0.6);
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  text-align: center;
+}
+
+.fact-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--color-neon-pink);
+  margin-bottom: 8px;
+  letter-spacing: 0.1em;
+}
+
+.fact-text {
+  font-size: 1rem;
+  color: var(--color-text-primary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Mode Selection Screen */
+.mode-screen {
+  gap: 40px;
+}
+
+.screen-title {
+  font-size: 2.5rem;
+  letter-spacing: 0.1em;
+  text-shadow: var(--glow-cyan);
+}
+
+.mode-cards {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mode-card {
+  position: relative;
+  width: 280px;
+  height: 320px;
+  background: rgba(0, 10, 20, 0.7);
+  border: 1px solid rgba(0, 243, 255, 0.3);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  cursor: pointer;
+  transition: all var(--transition-smooth);
+  overflow: hidden;
+}
+
+.mode-card:hover {
+  transform: translateY(-10px);
+  border-color: var(--color-neon-cyan);
+  box-shadow: 0 10px 40px rgba(0, 243, 255, 0.2);
+}
+
+.card-icon {
+  font-size: 4rem;
+}
+
+.card-title {
+  font-size: 2rem;
+  color: var(--color-neon-cyan);
+  margin: 0;
+  letter-spacing: 0.1em;
+}
+
+.card-desc {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.quiz-card .card-title { color: var(--color-neon-pink); }
+.quiz-card:hover { border-color: var(--color-neon-pink); box-shadow: 0 10px 40px rgba(255, 0, 170, 0.2); }
+
+/* Back Button */
+.back-btn {
+  position: absolute;
+  top: 30px;
+  left: 30px;
+  background: transparent;
+  border: 1px solid rgba(0, 243, 255, 0.3);
+  color: var(--color-text-secondary);
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all var(--transition-fast);
+}
+
+.back-btn:hover {
+  background: rgba(0, 243, 255, 0.1);
+  color: var(--color-neon-cyan);
+  border-color: var(--color-neon-cyan);
+}
+
+.back-btn-header {
+  background: transparent;
+  border: 1px solid rgba(0, 243, 255, 0.3);
+  color: var(--color-text-secondary);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all var(--transition-fast);
+}
+
+.back-btn-header:hover {
+  background: rgba(255, 42, 42, 0.1);
+  color: var(--color-neon-red);
+  border-color: var(--color-neon-red);
+}

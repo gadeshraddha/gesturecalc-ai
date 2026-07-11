@@ -1,42 +1,38 @@
-import { GameProvider } from './context/GameContext';
-import { GestureProvider } from './context/GestureContext';
-import WebcamFeed from './components/Vision/WebcamFeed';
-import MainDisplay from './components/Game/MainDisplay';
-import InstructionPanel from './components/Game/InstructionPanel';
+import { AppProvider, useApp, SCREENS } from './context/AppContext';
+import LandingScreen from './components/Screens/LandingScreen';
+import ModeSelectionScreen from './components/Screens/ModeSelectionScreen';
+import DoubtScreen from './components/Screens/DoubtScreen';
+
+function AppRouter() {
+  const { currentScreen } = useApp();
+
+  switch (currentScreen) {
+    case SCREENS.LANDING:
+      return <LandingScreen />;
+    case SCREENS.MODE_SELECT:
+      return <ModeSelectionScreen />;
+    case SCREENS.DOUBT:
+      return <DoubtScreen />;
+    // Future screens will be added here
+    default:
+      return <LandingScreen />;
+  }
+}
 
 function App() {
   return (
-    <GestureProvider>
-      <GameProvider>
-        <div className="app-container">
-          <div className="layer layer-bg" aria-hidden="true">
-            <div className="grid-overlay"></div>
-            <div className="scanline"></div>
-          </div>
-
-          <div className="layer layer-vision">
-            <WebcamFeed />
-          </div>
-
-          <div className="layer layer-ui">
-            <header className="app-header">
-              <h1 className="app-title neon-text">
-                GestureMath <span className="text-dim">AI</span>
-              </h1>
-              <div className="system-status">
-                <span className="status-dot"></span>
-                <span className="status-text">SYSTEM ONLINE</span>
-              </div>
-            </header>
-            
-            <main className="app-main-game">
-              <MainDisplay />
-              <InstructionPanel />
-            </main>
-          </div>
+    <AppProvider>
+      <div className="app-container">
+        {/* Global Background Layer (Persists across non-Doubt screens) */}
+        <div className="layer layer-bg" aria-hidden="true">
+          <div className="grid-overlay"></div>
+          <div className="scanline"></div>
         </div>
-      </GameProvider>
-    </GestureProvider>
+
+        {/* Screen Router */}
+        <AppRouter />
+      </div>
+    </AppProvider>
   );
 }
 
