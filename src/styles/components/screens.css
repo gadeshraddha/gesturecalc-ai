@@ -201,3 +201,244 @@
   color: var(--color-neon-red);
   border-color: var(--color-neon-red);
 }
+
+
+/* Quiz Config Screen */
+.config-screen {
+  gap: 30px;
+  overflow-y: auto;
+  padding-top: 80px;
+}
+
+.config-section {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  color: var(--color-neon-cyan);
+  letter-spacing: 0.1em;
+  margin: 0;
+  border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+  padding-bottom: 5px;
+}
+
+.difficulty-cards {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.config-card {
+  flex: 1;
+  background: rgba(0, 10, 20, 0.6);
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all var(--transition-smooth);
+}
+
+.config-card.active {
+  border-color: var(--color-neon-cyan);
+  background: rgba(0, 243, 255, 0.1);
+  box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+}
+
+.card-label {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--color-text-primary);
+}
+
+.card-sub {
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+}
+
+.timer-select, .op-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.timer-chip, .op-chip {
+  background: rgba(0, 10, 20, 0.6);
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  color: var(--color-text-secondary);
+  padding: 10px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  transition: all var(--transition-fast);
+}
+
+.timer-chip.active, .op-chip.active {
+  border-color: var(--color-neon-pink);
+  color: var(--color-neon-pink);
+  background: rgba(255, 0, 170, 0.1);
+  box-shadow: 0 0 10px rgba(255, 0, 170, 0.2);
+}
+
+.start-btn {
+  margin-top: 20px;
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+.start-btn:hover {
+  box-shadow: 0 0 30px rgba(0, 255, 157, 0.4);
+  background: rgba(0, 255, 157, 0.1);
+}
+
+/* Quiz Screen */
+.quiz-screen {
+  justify-content: flex-start;
+  padding-top: 100px;
+}
+
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 40px;
+}
+
+.quiz-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+  letter-spacing: 0.1em;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.text-danger {
+  color: var(--color-neon-red) !important;
+  text-shadow: 0 0 10px var(--color-neon-red);
+}
+
+.question-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.question-text {
+  font-size: 4rem;
+  color: var(--color-text-primary);
+  text-shadow: var(--glow-cyan-subtle);
+  margin: 0;
+}
+
+.answer-input {
+  font-size: 3rem;
+  color: var(--color-neon-green);
+  min-height: 60px;
+  min-width: 200px;
+  text-align: center;
+  border-bottom: 2px solid var(--color-neon-green);
+  text-shadow: var(--glow-green);
+}
+
+.answer-input .placeholder {
+  color: rgba(255, 255, 255, 0.2);
+  text-shadow: none;
+}
+
+.virtual-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  width: 100%;
+  max-width: 350px;
+}
+
+.key-btn {
+  background: rgba(0, 10, 20, 0.7);
+  border: 1px solid rgba(0, 243, 255, 0.3);
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.key-btn:hover {
+  background: rgba(0, 243, 255, 0.1);
+  border-color: var(--color-neon-cyan);
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+}
+
+.key-btn:active {
+  transform: scale(0.95);
+}
+
+.submit-key {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+.submit-key:hover {
+  background: rgba(0, 255, 157, 0.1);
+  box-shadow: 0 0 15px rgba(0, 255, 157, 0.3);
+}
+
+.del-key {
+  border-color: var(--color-neon-red);
+  color: var(--color-neon-red);
+}
+
+/* Result Screen */
+.result-screen {
+  justify-content: center;
+}
+
+.result-box {
+  background: rgba(0, 10, 20, 0.8);
+  border: 1px solid var(--color-neon-cyan);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  text-align: center;
+  margin-bottom: 40px;
+  box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+}
+
+.result-score, .result-total {
+  font-size: 1.5rem;
+  color: var(--color-text-secondary);
+  margin: 10px 0;
+}
+
+.result-score span, .result-total span {
+  color: var(--color-neon-green);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+}
+
+.result-actions {
+  display: flex;
+  gap: 20px;
+}

@@ -2,6 +2,8 @@ import { AppProvider, useApp, SCREENS } from './context/AppContext';
 import LandingScreen from './components/Screens/LandingScreen';
 import ModeSelectionScreen from './components/Screens/ModeSelectionScreen';
 import DoubtScreen from './components/Screens/DoubtScreen';
+import QuizConfigScreen from './components/Screens/QuizConfigScreen';
+import QuizScreen from './components/Screens/QuizScreen';
 
 function AppRouter() {
   const { currentScreen } = useApp();
@@ -13,7 +15,10 @@ function AppRouter() {
       return <ModeSelectionScreen />;
     case SCREENS.DOUBT:
       return <DoubtScreen />;
-    // Future screens will be added here
+    case SCREENS.QUIZ_CONFIG:
+      return <QuizConfigScreen />;
+    case SCREENS.QUIZ:
+      return <QuizScreen />;
     default:
       return <LandingScreen />;
   }
@@ -23,13 +28,10 @@ function App() {
   return (
     <AppProvider>
       <div className="app-container">
-        {/* Global Background Layer (Persists across non-Doubt screens) */}
         <div className="layer layer-bg" aria-hidden="true">
           <div className="grid-overlay"></div>
           <div className="scanline"></div>
         </div>
-
-        {/* Screen Router */}
         <AppRouter />
       </div>
     </AppProvider>

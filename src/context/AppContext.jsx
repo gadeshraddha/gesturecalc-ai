@@ -12,11 +12,9 @@ export const SCREENS = {
 
 export function AppProvider({ children }) {
   const [currentScreen, setCurrentScreen] = useState(SCREENS.LANDING);
-  
-  // Future quiz settings will be stored here
   const [quizSettings, setQuizSettings] = useState({
     difficulty: 'easy',
-    timer: 0, // 0 means no timer
+    timer: 0,
     operations: ['+', '-', '*', '/']
   });
 
