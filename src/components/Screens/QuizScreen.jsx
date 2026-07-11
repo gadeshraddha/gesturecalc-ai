@@ -7,24 +7,28 @@ export default function QuizScreen() {
   const [question, setQuestion] = useState(null);
   const [userInput, setUserInput] = useState('');
   const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(quizSettings.timePerQuestion || 30);
+  const [timeLeft, setTimeLeft] = useState(quizSettings.timePerQuestion || 0);
   const [isFinished, setIsFinished] = useState(false);
   const [questionHistory, setQuestionHistory] = useState([]);
   const [showReview, setShowReview] = useState(false);
+  const [lastAnswerCorrect, setLastAnswerCorrect] = useState(false);
   const usedQuestionsRef = useRef(new Set());
+  const autoAdvanceTimeoutRef = useRef(null);
 
   // Initialize first question
   useEffect(() => {
-    if (!question && !isFinished) {
+    if (!question && !isFinished && !lastAnswerCorrect) {
       const q = generateQuestion(quizSettings.difficulty, quizSettings.operations, usedQuestionsRef.current);
       setQuestion(q);
-      setTimeLeft(quizSettings.timePerQuestion || 30);
+      if (quizSettings.timePerQuestion > 0) {
+        setTimeLeft(quizSettings.timePerQuestion);
+      }
     }
-  }, [question, isFinished, quizSettings]);
+  }, [question, isFinished, lastAnswerCorrect, quizSettings]);
 
   // Timer logic
   useEffect(() => {
-    if (quizSettings.timePerQuestion === 0 || isFinished || !question) return;
+    if (quizSettings.timePerQuestion === 0 || isFinished || !question || lastAnswerCorrect) return;
     if (timeLeft <= 0) {
       // Time's up - record as wrong
       if (question) {
@@ -37,16 +41,17 @@ export default function QuizScreen() {
         }]);
         setScore(s => s - 1); // Negative score for timeout
       }
+      setLastAnswerCorrect(false);
       setQuestion(null);
       return;
     }
     const timerId = setInterval(() => setTimeLeft(t => t - 1), 1000);
     return () => clearInterval(timerId);
-  }, [timeLeft, quizSettings.timePerQuestion, isFinished, question]);
+  }, [timeLeft, quizSettings.timePerQuestion, isFinished, question, lastAnswerCorrect]);
 
   // Keyboard support
   const handleKeyDown = useCallback((e) => {
-    if (isFinished || showReview) return;
+    if (isFinished || showReview || lastAnswerCorrect) return;
     
     if (e.key >= '0' && e.key <= '9') {
       handleInput(e.key);
@@ -55,7 +60,7 @@ export default function QuizScreen() {
     } else if (e.key === 'Backspace') {
       handleInput('DEL');
     }
-  }, [isFinished, showReview, userInput, question]);
+  }, [isFinished, showReview, lastAnswerCorrect, userInput, question]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
@@ -63,7 +68,7 @@ export default function QuizScreen() {
   }, [handleKeyDown]);
 
   const handleInput = (val) => {
-    if (isFinished || showReview) return;
+    if (isFinished || showReview || lastAnswerCorrect) return;
     if (val === 'DEL') {
       setUserInput(prev => prev.slice(0, -1));
     } else if (val === 'SUBMIT') {
@@ -80,16 +85,33 @@ export default function QuizScreen() {
       
       if (isCorrect) {
         setScore(s => s + 1);
+        setLastAnswerCorrect(true);
+        setUserInput('');
+        
+        // Auto-advance after 500ms
+        autoAdvanceTimeoutRef.current = setTimeout(() => {
+          setLastAnswerCorrect(false);
+          setQuestion(null);
+        }, 500);
       } else {
         setScore(s => s - 1); // Negative score for wrong answer
+        setUserInput('');
+        setLastAnswerCorrect(false);
+        setQuestion(null); // Move to next question even on wrong answer
       }
-      
-      setUserInput('');
-      setQuestion(null);
     } else {
       setUserInput(prev => prev + val);
     }
   };
+
+  // Cleanup auto-advance timeout
+  useEffect(() => {
+    return () => {
+      if (autoAdvanceTimeoutRef.current) {
+        clearTimeout(autoAdvanceTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const formatTime = (seconds) => {
     const m = Math.floor(seconds / 60);
@@ -168,9 +190,10 @@ export default function QuizScreen() {
 
       <div className="question-display">
         <h1 className="question-text">{question ? question.question : '...'}</h1>
-        <div className="answer-input mono">
+        <div className={`answer-input mono ${lastAnswerCorrect ? 'correct-answer' : ''}`}>
           {userInput || <span className="placeholder">?</span>}
         </div>
+        {lastAnswerCorrect && <p className="correct-message neon-text">✓ Correct!</p>}
       </div>
 
       <div className="virtual-keypad">

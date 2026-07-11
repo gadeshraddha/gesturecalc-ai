@@ -488,12 +488,12 @@
   color: var(--color-text-dim);
 }
 
-/* Fix Quiz Screen Layout */
+/* Quiz Screen Layout */
 .quiz-screen {
   justify-content: flex-start;
-  padding-top: 80px;
-  padding-bottom: 120px; /* More space for keypad */
+  padding: 100px 40px 150px 40px; /* More bottom padding for keypad */
   overflow-y: auto;
+  max-height: 100vh;
 }
 
 .virtual-keypad {
@@ -502,7 +502,53 @@
   gap: 15px;
   width: 100%;
   max-width: 350px;
-  margin-top: 20px;
+  margin: 30px auto 20px auto;
+}
+
+.key-btn {
+  background: rgba(0, 10, 20, 0.7);
+  border: 1px solid rgba(0, 243, 255, 0.3);
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  padding: 25px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 70px;
+}
+
+.key-btn:hover {
+  background: rgba(0, 243, 255, 0.15);
+  border-color: var(--color-neon-cyan);
+  box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+  transform: scale(1.05);
+}
+
+.key-btn:active {
+  transform: scale(0.95);
+}
+
+.submit-key {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+  background: rgba(0, 255, 157, 0.1);
+}
+
+.submit-key:hover {
+  background: rgba(0, 255, 157, 0.2);
+  box-shadow: 0 0 25px rgba(0, 255, 157, 0.4);
+}
+
+.del-key {
+  border-color: var(--color-neon-red);
+  color: var(--color-neon-red);
+  background: rgba(255, 42, 42, 0.1);
+}
+
+.del-key:hover {
+  background: rgba(255, 42, 42, 0.2);
+  box-shadow: 0 0 20px rgba(255, 42, 42, 0.3);
 }
 
 .finish-btn {
@@ -569,17 +615,137 @@
   color: var(--color-neon-green) !important;
 }
 
-/* Fix Config Screen */
+/* Config Screen */
+
 .config-screen {
-  gap: 30px;
-  padding-bottom: 120px; /* Ensure start button is visible */
+  gap: 25px;
+  padding: 100px 40px 60px 40px; /* More padding at top and bottom */
   overflow-y: auto;
+  max-height: 100vh;
 }
 
+.config-section {
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+/* Timer Section */
+.timer-slider-container {
+  width: 100%;
+  padding: 15px 0;
+  background: rgba(0, 10, 20, 0.4);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.timer-slider {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(0, 243, 255, 0.2);
+  outline: none;
+  -webkit-appearance: none;
+  margin: 15px 0;
+}
+
+.timer-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-neon-pink);
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--color-neon-pink);
+  transition: all var(--transition-fast);
+}
+
+.timer-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 20px var(--color-neon-pink);
+}
+
+.timer-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-neon-pink);
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--color-neon-pink);
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+}
+
+.no-timer-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.toggle-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--color-neon-pink);
+}
+
+.toggle-label {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+/* Start Quiz Button */
 .start-btn {
-  margin-top: 30px;
+  position: sticky;
+  bottom: 20px;
+  margin-top: 40px;
   border-color: var(--color-neon-green);
   color: var(--color-neon-green);
-  padding: 15px 60px;
-  font-size: 1.3rem;
+  padding: 18px 80px;
+  font-size: 1.4rem;
+  background: rgba(0, 255, 157, 0.1);
+  z-index: 10;
+  align-self: center;
+  box-shadow: 0 0 30px rgba(0, 255, 157, 0.2);
+}
+
+.start-btn:hover {
+  background: rgba(0, 255, 157, 0.2);
+  box-shadow: 0 0 40px rgba(0, 255, 157, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Adding visual feedback for correct answers auto-advance*/
+
+.correct-answer {
+  border-color: var(--color-neon-green) !important;
+  animation: correctPulse 0.5s ease-out;
+}
+
+@keyframes correctPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); box-shadow: 0 0 30px var(--color-neon-green); }
+  100% { transform: scale(1); }
+}
+
+.correct-message {
+  font-size: 1.2rem;
+  margin-top: 10px;
+  animation: fadeInOut 0.5s ease-out;
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateY(-10px); }
+  50% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-10px); }
 }
