@@ -12,11 +12,12 @@ export const SCREENS = {
 
 export function AppProvider({ children }) {
   const [currentScreen, setCurrentScreen] = useState(SCREENS.LANDING);
-  const [quizSettings, setQuizSettings] = useState({
-    difficulty: 'easy',
-    timer: 0,
-    operations: ['+', '-', '*', '/']
-  });
+  
+const [quizSettings, setQuizSettings] = useState({
+  difficulty: 'easy',
+  timePerQuestion: 30, 
+  operations: ['+', '-', '*', '/']
+});
 
   const navigateTo = (screen) => setCurrentScreen(screen);
   const goBack = () => {

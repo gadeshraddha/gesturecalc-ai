@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 export default function QuizConfigScreen() {
   const { goBack, navigateTo, updateQuizSettings, quizSettings } = useApp();
   const [difficulty, setDifficulty] = useState(quizSettings.difficulty);
-  const [timer, setTimer] = useState(quizSettings.timer);
+  const [timePerQuestion, setTimePerQuestion] = useState(quizSettings.timePerQuestion || 30);
   const [operations, setOperations] = useState(quizSettings.operations);
 
   const toggleOperation = (op) => {
@@ -18,22 +18,20 @@ export default function QuizConfigScreen() {
   };
 
   const startQuiz = () => {
-    updateQuizSettings({ difficulty, timer, operations });
+    updateQuizSettings({ difficulty, timePerQuestion, operations });
     navigateTo('QUIZ');
+  };
+
+  const formatTime = (seconds) => {
+    if (seconds < 60) return `${seconds}s`;
+    const m = Math.floor(seconds / 60);
+    return `${m}m`;
   };
 
   const difficulties = [
     { id: 'easy', label: 'Easy', desc: 'Single Digit' },
     { id: 'medium', label: 'Medium', desc: 'Double Digit' },
     { id: 'hard', label: 'Hard', desc: 'Triple Digit' }
-  ];
-
-  const timerOptions = [
-    { value: 0, label: 'No Timer' },
-    { value: 60, label: '1 Minute' },
-    { value: 180, label: '3 Minutes' },
-    { value: 300, label: '5 Minutes' },
-    { value: 900, label: '15 Minutes' }
   ];
 
   return (
@@ -61,17 +59,24 @@ export default function QuizConfigScreen() {
       </div>
 
       <div className="config-section">
-        <h3 className="section-title">Timer</h3>
-        <div className="timer-select">
-          {timerOptions.map(t => (
-            <button
-              key={t.value}
-              className={`timer-chip ${timer === t.value ? 'active' : ''}`}
-              onClick={() => setTimer(t.value)}
-            >
-              {t.label}
-            </button>
-          ))}
+        <h3 className="section-title">Time Per Question: {formatTime(timePerQuestion)}</h3>
+        <div className="timer-slider-container">
+          <input
+            type="range"
+            min="5"
+            max="900"
+            step="5"
+            value={timePerQuestion}
+            onChange={(e) => setTimePerQuestion(parseInt(e.target.value))}
+            className="timer-slider"
+          />
+          <div className="slider-labels">
+            <span>5s</span>
+            <span>30s</span>
+            <span>1m</span>
+            <span>5m</span>
+            <span>15m</span>
+          </div>
         </div>
       </div>
 

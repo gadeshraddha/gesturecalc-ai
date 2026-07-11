@@ -442,3 +442,144 @@
   display: flex;
   gap: 20px;
 }
+
+/* Add these styles to the existing file */
+
+/* Timer Slider */
+.timer-slider-container {
+  width: 100%;
+  padding: 20px 0;
+}
+
+.timer-slider {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(0, 243, 255, 0.2);
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.timer-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-neon-pink);
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--color-neon-pink);
+}
+
+.timer-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-neon-pink);
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--color-neon-pink);
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+}
+
+/* Fix Quiz Screen Layout */
+.quiz-screen {
+  justify-content: flex-start;
+  padding-top: 80px;
+  padding-bottom: 120px; /* More space for keypad */
+  overflow-y: auto;
+}
+
+.virtual-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  width: 100%;
+  max-width: 350px;
+  margin-top: 20px;
+}
+
+.finish-btn {
+  margin-top: 20px;
+  background: rgba(255, 42, 42, 0.1);
+  border: 1px solid var(--color-neon-red);
+  color: var(--color-neon-red);
+  padding: 12px 40px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.finish-btn:hover {
+  background: rgba(255, 42, 42, 0.2);
+  box-shadow: 0 0 15px rgba(255, 42, 42, 0.3);
+}
+
+/* Review Section */
+.review-section {
+  width: 100%;
+  max-width: 600px;
+  margin: 30px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-item {
+  background: rgba(0, 10, 20, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  padding: 15px;
+}
+
+.review-item.correct {
+  border-left: 3px solid var(--color-neon-green);
+}
+
+.review-item.wrong {
+  border-left: 3px solid var(--color-neon-red);
+}
+
+.review-question {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--color-text-primary);
+  margin-bottom: 5px;
+}
+
+.review-answer {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.text-success {
+  color: var(--color-neon-green) !important;
+}
+
+/* Fix Config Screen */
+.config-screen {
+  gap: 30px;
+  padding-bottom: 120px; /* Ensure start button is visible */
+  overflow-y: auto;
+}
+
+.start-btn {
+  margin-top: 30px;
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+  padding: 15px 60px;
+  font-size: 1.3rem;
+}
