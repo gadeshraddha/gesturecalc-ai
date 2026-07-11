@@ -11,6 +11,7 @@ export default function QuizScreen() {
   const [isFinished, setIsFinished] = useState(false);
   const [questionHistory, setQuestionHistory] = useState([]);
   const [showReview, setShowReview] = useState(false);
+  const [expandedIndex, setExpandedIndex] = useState(null); // For dropdown review
   const [lastAnswerCorrect, setLastAnswerCorrect] = useState(false);
   const usedQuestionsRef = useRef(new Set());
   const autoAdvanceTimeoutRef = useRef(null);
@@ -30,7 +31,6 @@ export default function QuizScreen() {
   useEffect(() => {
     if (quizSettings.timePerQuestion === 0 || isFinished || !question || lastAnswerCorrect) return;
     if (timeLeft <= 0) {
-      // Time's up - record as wrong
       if (question) {
         setQuestionHistory(prev => [...prev, {
           question: question.question,
@@ -39,7 +39,7 @@ export default function QuizScreen() {
           isCorrect: false,
           timedOut: true
         }]);
-        setScore(s => s - 1); // Negative score for timeout
+        setScore(s => s - 1);
       }
       setLastAnswerCorrect(false);
       setQuestion(null);
@@ -52,7 +52,6 @@ export default function QuizScreen() {
   // Keyboard support
   const handleKeyDown = useCallback((e) => {
     if (isFinished || showReview || lastAnswerCorrect) return;
-    
     if (e.key >= '0' && e.key <= '9') {
       handleInput(e.key);
     } else if (e.key === 'Enter') {
@@ -69,47 +68,55 @@ export default function QuizScreen() {
 
   const handleInput = (val) => {
     if (isFinished || showReview || lastAnswerCorrect) return;
+    
     if (val === 'DEL') {
       setUserInput(prev => prev.slice(0, -1));
     } else if (val === 'SUBMIT') {
       if (userInput === '' || !question) return;
-      
-      const isCorrect = parseInt(userInput) === question.answer;
-      setQuestionHistory(prev => [...prev, {
-        question: question.question,
-        correctAnswer: question.answer,
-        userAnswer: parseInt(userInput),
-        isCorrect,
-        timedOut: false
-      }]);
-      
-      if (isCorrect) {
-        setScore(s => s + 1);
-        setLastAnswerCorrect(true);
-        setUserInput('');
-        
-        // Auto-advance after 500ms
-        autoAdvanceTimeoutRef.current = setTimeout(() => {
-          setLastAnswerCorrect(false);
-          setQuestion(null);
-        }, 500);
-      } else {
-        setScore(s => s - 1); // Negative score for wrong answer
-        setUserInput('');
-        setLastAnswerCorrect(false);
-        setQuestion(null); // Move to next question even on wrong answer
-      }
+      processAnswer(parseInt(userInput));
     } else {
-      setUserInput(prev => prev + val);
+      // INSTANT CHECK: If adding this digit makes the answer correct, trigger immediately
+      const newInput = userInput + val;
+      const numVal = parseInt(newInput);
+      
+      if (question && numVal === question.answer) {
+        processAnswer(numVal);
+      } else {
+        setUserInput(newInput);
+      }
     }
   };
 
-  // Cleanup auto-advance timeout
+  const processAnswer = (answerVal) => {
+    if (!question) return;
+    const isCorrect = answerVal === question.answer;
+    
+    setQuestionHistory(prev => [...prev, {
+      question: question.question,
+      correctAnswer: question.answer,
+      userAnswer: answerVal,
+      isCorrect,
+      timedOut: false
+    }]);
+    
+    if (isCorrect) {
+      setScore(s => s + 1);
+      setLastAnswerCorrect(true);
+      setUserInput('');
+      autoAdvanceTimeoutRef.current = setTimeout(() => {
+        setLastAnswerCorrect(false);
+        setQuestion(null);
+      }, 600); // Slightly longer delay to see the "Correct" flash
+    } else {
+      setScore(s => s - 1);
+      setUserInput('');
+      setQuestion(null); // Move to next even if wrong
+    }
+  };
+
   useEffect(() => {
     return () => {
-      if (autoAdvanceTimeoutRef.current) {
-        clearTimeout(autoAdvanceTimeoutRef.current);
-      }
+      if (autoAdvanceTimeoutRef.current) clearTimeout(autoAdvanceTimeoutRef.current);
     };
   }, []);
 
@@ -124,6 +131,7 @@ export default function QuizScreen() {
     setShowReview(true);
   };
 
+  // --- REVIEW UI ---
   if (isFinished && showReview) {
     return (
       <div className="screen-container quiz-screen result-screen">
@@ -135,38 +143,55 @@ export default function QuizScreen() {
         
         <div className="result-box">
           <p className="result-score">Final Score: <span className={score >= 0 ? 'text-success' : 'text-danger'}>{score}</span></p>
-          <p className="result-total">Questions: <span>{questionHistory.length}</span></p>
-          <p className="result-correct">Correct: <span className="text-success">{questionHistory.filter(q => q.isCorrect).length}</span></p>
-          <p className="result-wrong">Wrong: <span className="text-danger">{questionHistory.filter(q => !q.isCorrect).length}</span></p>
+          <div className="result-stats">
+            <p className="result-correct">Correct: <span className="text-success">{questionHistory.filter(q => q.isCorrect).length}</span></p>
+            <p className="result-wrong">Wrong: <span className="text-danger">{questionHistory.filter(q => !q.isCorrect).length}</span></p>
+          </div>
         </div>
 
         <div className="review-section">
-          <h3 className="section-title">Question Review</h3>
+          <h3 className="section-title">History Log (Click to Expand)</h3>
           <div className="review-list">
             {questionHistory.map((item, index) => (
-              <div key={index} className={`review-item ${item.isCorrect ? 'correct' : 'wrong'}`}>
-                <div className="review-question">{item.question}</div>
-                <div className="review-answer">
-                  Your answer: <span className={item.isCorrect ? 'text-success' : 'text-danger'}>
-                    {item.timedOut ? 'Time Out' : item.userAnswer}
-                  </span>
-                  {!item.isCorrect && (
-                    <span> | Correct: <span className="text-success">{item.correctAnswer}</span></span>
-                  )}
+              <div 
+                key={index} 
+                className={`review-item ${item.isCorrect ? 'correct' : 'wrong'} ${expandedIndex === index ? 'expanded' : ''}`}
+                onClick={() => setExpandedIndex(expandedIndex === index ? null : index)}
+              >
+                <div className="review-header">
+                  <span className="review-q-text">{item.question}</span>
+                  <span className="review-toggle-icon">{expandedIndex === index ? '−' : '+'}</span>
                 </div>
+                
+                {expandedIndex === index && (
+                  <div className="review-details">
+                    <div className="detail-row">
+                      <span>Your Answer:</span> 
+                      <span className={item.isCorrect ? 'text-success' : 'text-danger'}>
+                        {item.timedOut ? 'Time Out' : item.userAnswer}
+                      </span>
+                    </div>
+                    {!item.isCorrect && (
+                      <div className="detail-row">
+                        <span>Correct Answer:</span> 
+                        <span className="text-success">{item.correctAnswer}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
         </div>
 
         <div className="result-actions">
-          <button className="futuristic-btn" onClick={() => setShowReview(false)}>Hide Review</button>
           <button className="futuristic-btn start-btn" onClick={() => window.location.reload()}>New Quiz</button>
         </div>
       </div>
     );
   }
 
+  // --- QUIZ UI ---
   return (
     <div className="screen-container quiz-screen">
       <button className="back-btn" onClick={goBack}>
@@ -198,28 +223,14 @@ export default function QuizScreen() {
 
       <div className="virtual-keypad">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key => (
-          <button
-            key={key}
-            className="key-btn"
-            onClick={() => handleInput(key)}
-          >
-            {key}
-          </button>
+          <button key={key} className="key-btn" onClick={() => handleInput(key)}>{key}</button>
         ))}
-        <button className="key-btn del-key" onClick={() => handleInput('DEL')}>
-          ←
-        </button>
-        <button key={0} className="key-btn" onClick={() => handleInput(0)}>
-          0
-        </button>
-        <button className="key-btn submit-key" onClick={() => handleInput('SUBMIT')}>
-          ✓
-        </button>
+        <button className="key-btn del-key" onClick={() => handleInput('DEL')}>←</button>
+        <button key={0} className="key-btn" onClick={() => handleInput(0)}>0</button>
+        <button className="key-btn submit-key" onClick={() => handleInput('SUBMIT')}>✓</button>
       </div>
 
-      <button className="finish-btn" onClick={finishQuiz}>
-        Finish Quiz
-      </button>
+      <button className="finish-btn" onClick={finishQuiz}>Finish Quiz</button>
     </div>
   );
 }
